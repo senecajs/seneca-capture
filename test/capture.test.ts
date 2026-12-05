@@ -1,6 +1,11 @@
 /* Copyright © 2023 Seneca Project Contributors, MIT License. */
 
+import { describe, test } from 'node:test'
+import assert from 'node:assert/strict'
+
 import Seneca from 'seneca'
+// The entity methods of a Seneca instance (seneca.entity), for the types.
+import type {} from '@seneca/entity'
 
 import CaptureDoc from '../src/capture-doc'
 import Capture from '../src/capture'
@@ -9,7 +14,7 @@ import Capture from '../src/capture'
 
 describe('capture', () => {
   test('happy', async () => {
-    expect(CaptureDoc).toBeDefined()
+    assert.notEqual(CaptureDoc, undefined)
     const seneca = Seneca({ legacy: false })
       .test()
       .use('@seneca/entity')
@@ -27,32 +32,14 @@ describe('capture', () => {
       .use(Capture)
     await seneca.ready()
 
-    let e0 = null
-    try {
-      await seneca.post('foo:bar')
-      expect(false).toEqual(true)
-    }
-    catch (err) {
-      e0 = err
-    }
-
-    expect(e0).toBeDefined()
+    await assert.rejects(seneca.post('foo:bar'))
     let errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(1)
+    assert.equal(errs.length, 1)
 
 
-    e0 = null
-    try {
-      await seneca.post('foo:bar', { capture$: false })
-      expect(false).toEqual(true)
-    }
-    catch (err) {
-      e0 = err
-    }
-
-    expect(e0).toBeDefined()
+    await assert.rejects(seneca.post('foo:bar', { capture$: false }))
     errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(1)
+    assert.equal(errs.length, 1)
   })
 
 
@@ -68,42 +55,24 @@ describe('capture', () => {
     await seneca.ready()
 
 
-    let e0 = null
-    try {
-      await seneca.post('bar:1')
-      expect(false).toEqual(true)
-    }
-    catch (err) {
-      e0 = err
-    }
-
-    expect(e0).toBeDefined()
+    await assert.rejects(seneca.post('bar:1'))
     let errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(0)
+    assert.equal(errs.length, 0)
 
 
-    expect(await seneca.post('bar:2')).toEqual({ bar: 2, x: 2 })
+    assert.deepEqual(await seneca.post('bar:2'), { bar: 2, x: 2 })
     errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(0)
+    assert.equal(errs.length, 0)
 
 
     let foo0 = await seneca.entity('foo').save$({ id$: 'a', f: 0 })
-    expect(foo0).toMatchObject({ id: 'a', f: 0 })
+    assert.partialDeepStrictEqual(foo0, { id: 'a', f: 0 })
     errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(0)
+    assert.equal(errs.length, 0)
 
-    try {
-      e0 = undefined
-      await seneca.entity('foo').save$({ id$: 'a', f: 1 })
-      expect(false).toEqual(true)
-    }
-    catch (err) {
-      e0 = err
-    }
-
-    expect(e0).toBeDefined()
+    await assert.rejects(seneca.entity('foo').save$({ id$: 'a', f: 1 }))
     errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(0)
+    assert.equal(errs.length, 0)
 
   })
 
@@ -134,27 +103,18 @@ describe('capture', () => {
       })
     await seneca.ready()
 
-    expect(await seneca.post('a:1,x:11')).toEqual({ x: 11 })
+    assert.deepEqual(await seneca.post('a:1,x:11'), { x: 11 })
     let errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(0)
+    assert.equal(errs.length, 0)
 
-    let e0 = null
-    try {
-      await seneca.post('a:1,e:e0', { capturetag$: 't0' })
-      expect(false).toEqual(true)
-    }
-    catch (err) {
-      e0 = err
-    }
-
-    expect(e0).toBeDefined()
+    await assert.rejects(seneca.post('a:1,e:e0', { capturetag$: 't0' }))
 
 
     errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(1)
+    assert.equal(errs.length, 1)
     // console.log(errs)
 
-    expect(errs[0]).toMatchObject({
+    assert.partialDeepStrictEqual(errs[0], {
       stag: 's0',
       tag: 't0',
       pat: 'a:1',
@@ -180,28 +140,20 @@ describe('capture', () => {
       .use(Capture)
     await seneca.ready()
 
-    expect(await seneca.entity('foo').save$({ id$: 'a', x: 1 }))
-      .toMatchObject({ id: 'a', x: 1 })
+    assert.partialDeepStrictEqual(
+      await seneca.entity('foo').save$({ id$: 'a', x: 1 }),
+      { id: 'a', x: 1 })
 
     let errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(0)
+    assert.equal(errs.length, 0)
 
-    let e0 = null
-    try {
-      await seneca.entity('foo')
-        .save$({ id$: 'a', x: 2, directive$: { capturetag$: 't0' } })
-      expect(false).toEqual(true)
-    }
-    catch (err) {
-      e0 = err
-    }
-
-    expect(e0).toBeDefined()
+    await assert.rejects(seneca.entity('foo')
+      .save$({ id$: 'a', x: 2, directive$: { capturetag$: 't0' } }))
 
     errs = await seneca.entity('sys/capture').list$()
-    expect(errs.length).toEqual(1)
+    assert.equal(errs.length, 1)
 
-    expect(errs[0]).toMatchObject({
+    assert.partialDeepStrictEqual(errs[0], {
       stag: 's1',
       tag: 't0',
       an: 'cmd_save_util',

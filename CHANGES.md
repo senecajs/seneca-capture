@@ -29,3 +29,16 @@ history.
   no longer installs an unversioned `seneca`.
 * `repository.url` uses `git+https`, `publishConfig` sets public access, and
   the package includes `CHANGES.md`.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict` instead of jest 29. The tests stay in TypeScript:
+  `npm test` compiles them with `src/` into `dist-test/` (`tsc -p test`,
+  ignored by git) and runs them. The 5 tests are the same. `toEqual` is
+  `equal` or `deepEqual`, `toMatchObject` is `partialDeepStrictEqual`, and
+  `toBeDefined` is `notEqual` to `undefined`. The calls that must fail use
+  `assert.rejects`: before, an `expect(false).toEqual(true)` inside a `try`
+  was caught by its own `catch`, so those checks could not fail. The compile
+  type-checks the tests, so they import the `@seneca/entity` types for
+  `seneca.entity`. `npm test` prints a coverage report of `src/`, with no
+  threshold. jest, `@types/jest`, es-jest, esbuild, `jest.config.js` and the
+  `test-watch` script are removed. The repository has an `.nvmrc` that
+  selects Node.js 24.
