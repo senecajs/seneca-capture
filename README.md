@@ -31,9 +31,12 @@ seneca.use('@seneca/entity').use('@seneca/capture')
 
 <!--START:options-->
 
+
 ## Options
 
-_None._
+* `ignore` : array
+* `modify` : function
+
 
 <!--END:options-->
 
